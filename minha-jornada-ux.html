@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Jornada UX — Cronograma de Estudos</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: rgba(0,0,0,0.08);
+    --text: #1A1714;
+    --text2: #6B6560;
+    --text3: #9E9892;
+    --accent-ip: #5B4FD4;
+    --accent-ip-light: #EAE8FA;
+    --accent-boot: #C84B6E;
+    --accent-boot-light: #FAE8ED;
+    --accent-daily: #D97E1A;
+    --accent-daily-light: #FAF0DE;
+    --accent-art: #2E7D5E;
+    --accent-art-light: #E2F2EB;
+    --accent-routine: #888;
+    --accent-routine-light: #F0EFED;
+    --radius: 12px;
+    --radius-lg: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .name {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .sidebar-logo .sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  .nav { padding: 12px 10px; flex: 1; }
+
+  .nav-section {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    padding: 10px 10px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    margin-bottom: 1px;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--text); color: #fff; }
+
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+
+  .sidebar-stats {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .mini-stat { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .mini-val { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; color: var(--text); }
+  .mini-xp { font-size: 11px; color: var(--accent-ip); font-weight: 500; margin-top: 2px; }
+
+  /* MAIN */
+  .main { flex: 1; overflow-x: hidden; }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; max-width: 900px; }
+  .page.active { display: block; }
+
+  .page-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .page-sub { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .stat-box .lbl { font-size: 11px; color: var(--text3); font-weight: 400; margin-bottom: 4px; }
+  .stat-box .val { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 500; line-height: 1; }
+  .stat-box .hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* PROGRESS BAR */
+  .prog-bar-bg {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .prog-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  /* SCHEDULE TABLE */
+  .schedule-grid { width: 100%; border-collapse: collapse; }
+
+  .schedule-grid th {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .schedule-grid td {
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .schedule-grid tr:last-child td { border-bottom: none; }
+
+  .block-cell {
+    padding: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .block-color {
+    width: 4px;
+    min-height: 32px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+
+  .block-info { flex: 1; }
+  .block-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .block-detail { font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+  .time-cell {
+    font-size: 12px;
+    color: var(--text3);
+    padding: 12px;
+    padding-left: 24px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    min-width: 110px;
+  }
+
+  /* CHECK CELL */
+  .check-cell { padding: 12px; text-align: center; }
+
+  .check-wrap {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .check-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .check-btn.done { background: #2E7D5E; border-color: #2E7D5E; color: white; }
+  .check-btn.skip { background: var(--surface2); border-color: var(--border); color: var(--text3); }
+
+  /* TIME INPUT */
+  .time-inputs {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+
+  .time-in {
+    width: 52px;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--surface2);
+    padding: 0 4px;
+  }
+
+  .time-in:focus { outline: none; border-color: var(--accent-ip); background: white; }
+  .time-sep { font-size: 11px; color: var(--text3); }
+  .time-dur { font-size: 11px; color: var(--accent-ip); font-weight: 500; min-width: 30px; }
+
+  /* LESSON ROW */
+  .lesson-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    transition: background 0.1s;
+  }
+
+  .lesson-row:last-child { border-bottom: none; }
+  .lesson-row:hover { background: var(--surface2); }
+  .lesson-row.done-row { opacity: 0.6; }
+
+  .lesson-num {
+    font-size: 11px;
+    color: var(--text3);
+    min-width: 28px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lesson-title { font-size: 13px; font-weight: 400; flex: 1; color: var(--text); line-height: 1.3; }
+  .lesson-title.done-text { text-decoration: line-through; color: var(--text3); }
+
+  .lesson-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .badge-opt { background: var(--surface2); color: var(--text3); }
+
+  .lesson-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border);
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .lesson-check.done { background: var(--accent-ip); border-color: var(--accent-ip); color: white; }
+
+  /* COURSE HEADER */
+  .course-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .course-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .course-name { font-size: 15px; font-weight: 500; flex: 1; }
+  .course-pct { font-size: 13px; color: var(--text2); }
+
+  .module-header {
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .module-count { font-size: 11px; color: var(--text3); font-weight: 400; }
+
+  /* DAY TABS */
+  .day-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .day-tab {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .day-tab:hover { background: var(--surface2); }
+  .day-tab.active { background: var(--text); color: white; border-color: var(--text); }
+  .day-tab.blocked { background: var(--surface2); color: var(--text3); border-style: dashed; cursor: default; }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  /* SAVE BUTTON */
+  .save-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 100;
+  }
+
+  .save-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,0.2); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+    z-index: 200;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* WEEK SELECTOR */
+  .week-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .week-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .week-btn:hover { background: var(--surface2); }
+  .week-label { font-size: 13px; font-weight: 500; color: var(--text); }
+
+  /* XP bar */
+  .xp-section { margin-bottom: 16px; }
+  .xp-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .xp-level { font-weight: 500; color: var(--accent-ip); }
+
+  /* Badges */
+  .badges-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .badge-item.earned { background: var(--accent-ip-light); border-color: #C5BFF5; color: var(--accent-ip); font-weight: 500; }
+  .badge-icon { font-size: 14px; }
+
+  /* EXPORT */
+  .export-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .export-btn:hover { background: var(--surface2); }
+
+  /* WEEK DONE badge */
+  .week-done-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #E2F2EB;
+    color: #2E7D5E;
+    margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="name">Minha Jornada UX</div>
+      <div class="sub">Transição de carreira · 2026</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">Visão geral</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <div class="nav-icon" style="background:#EAE8FA;">◈</div>
+        Painel
+      </div>
+      <div class="nav-item" onclick="showPage('stats', this)">
+        <div class="nav-icon" style="background:#FAF0DE;">◎</div>
+        Estatísticas
+      </div>
+
+      <div class="nav-section">Cronograma</div>
+      <div class="nav-item" onclick="showPage('schedule', this)">
+        <div class="nav-icon" style="background:#F0EFED;">◧</div>
+        Semana atual
+      </div>
+
+      <div class="nav-section">Cursos</div>
+      <div class="nav-item" onclick="showPage('ip', this)">
+        <div class="nav-icon" style="background:#EAE8FA; color:#5B4FD4;">IP</div>
+        Intuitive Pixel
+      </div>
+      <div class="nav-item" onclick="showPage('boot', this)">
+        <div class="nav-icon" style="background:#FAE8ED; color:#C84B6E;">B</div>
+        Bootcampinho
+      </div>
+
+      <div class="nav-section">Conquistas</div>
+      <div class="nav-item" onclick="showPage('badges', this)">
+        <div class="nav-icon" style="background:#FAF0DE;">★</div>
+        Conquistas
+      </div>
+    </nav>
+
+    <div class="sidebar-stats">
+      <div class="mini-stat">Horas estudadas</div>
+      <div class="mini-val" id="sb-hours">0h</div>
+      <div class="mini-xp" id="sb-xp">0 XP — Nível 1</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-title">Bom dia! ✦</div>
+      <div class="page-sub">Acompanhe sua jornada de transição para UX Design</div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="lbl">Total de horas</div>
+          <div class="val" id="d-total-h" style="color:var(--accent-ip)">0h</div>
+          <div class="hint">acumuladas</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">Esta semana</div>
+          <div class="val" id="d-week-h">0h</div>
+          <div class="hint">meta: 20h</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">Dias seguidos</div>
+          <div class="val" id="d-streak">0</div>
+          <div class="hint">sequência</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">XP total</div>
+          <div class="val" id="d-xp" style="color:var(--accent-ip)">0</div>
+          <div class="hint" id="d-level">Nível 1</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Progresso de nível</div>
+        <div class="xp-section">
+          <div class="xp-top">
+            <span class="xp-level" id="xp-level-name">Nível 1 — Exploratória</span>
+            <span id="xp-fraction">0 / 100 XP</span>
+          </div>
+          <div class="prog-bar-bg">
+            <div class="prog-bar-fill" id="xp-bar" style="width:0%;background:var(--accent-ip)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Progresso nos cursos</div>
+        <div id="course-progress-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Resumo da semana atual</div>
+        <div id="week-summary"></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div id="page-schedule" class="page">
+      <div class="page-title">Cronograma Semanal</div>
+      <div class="page-sub">Registre o que fez, o horário de início e fim em cada bloco</div>
+
+      <div class="week-selector">
+        <button class="week-btn" onclick="changeWeek(-1)">‹</button>
+        <span class="week-label" id="week-label">Semana de 28 Abr – 2 Mai</span>
+        <button class="week-btn" onclick="changeWeek(1)">›</button>
+      </div>
+
+      <div class="day-tabs" id="day-tabs"></div>
+
+      <div id="day-panels"></div>
+    </div>
+
+    <!-- INTUITIVE PIXEL -->
+    <div id="page-ip" class="page">
+      <div class="page-title">Intuitive Pixel</div>
+      <div class="page-sub">Andrey Knabbenn · +120 aulas · UI & UX com fundamentos e intenção</div>
+      <div id="ip-content"></div>
+    </div>
+
+    <!-- BOOTCAMPINHO -->
+    <div id="page-boot" class="page">
+      <div class="page-title">Bootcampinho UI/UX</div>
+      <div class="page-sub">Maiane Gabriele · 8 módulos · Gratuito no YouTube</div>
+      <div id="boot-content"></div>
+    </div>
+
+    <!-- STATS -->
+    <div id="page-stats" class="page">
+      <div class="page-title">Estatísticas</div>
+      <div class="page-sub">Visão detalhada do seu progresso</div>
+
+      <div class="card">
+        <div class="card-title">Horas por categoria</div>
+        <div id="stats-by-cat"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">Exportar dados</div>
+        <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Baixe um arquivo JSON com todo o seu histórico de estudos para backup ou importar em outro dispositivo.</p>
+        <button class="export-btn" onclick="exportData()">↓ Exportar JSON</button>
+        <button class="export-btn" onclick="document.getElementById('import-file').click()" style="margin-left:8px">↑ Importar JSON</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+    </div>
+
+    <!-- BADGES -->
+    <div id="page-badges" class="page">
+      <div class="page-title">Conquistas</div>
+      <div class="page-sub">Desbloqueie medalhas conforme você avança</div>
+      <div class="card">
+        <div class="badges-wrap" id="badges-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<button class="save-btn" onclick="saveAll()">
+  ✦ Salvar progresso
+</button>
+
+<div class="toast" id="toast">Salvo com sucesso!</div>
+
+<script>
+// ============================================================
+// DATA DEFINITIONS
+// ============================================================
+
+const LEVELS = [
+  {name:'Exploratória', xp:100},
+  {name:'Descobridora', xp:250},
+  {name:'Praticante', xp:500},
+  {name:'Designer em formação', xp:900},
+  {name:'UX em transição', xp:1400},
+  {name:'Pronta para vagas', xp:2000},
+];
+
+const BADGES_DEF = [
+  {id:'first_session', icon:'✦', label:'Primeira sessão', check:(d)=>getTotalHours(d)>0},
+  {id:'h10', icon:'◎', label:'10h estudadas', check:(d)=>getTotalHours(d)>=10},
+  {id:'h50', icon:'◉', label:'50h estudadas', check:(d)=>getTotalHours(d)>=50},
+  {id:'h100', icon:'◈', label:'100h estudadas', check:(d)=>getTotalHours(d)>=100},
+  {id:'streak3', icon:'⬡', label:'3 dias seguidos', check:(d)=>getStreak(d)>=3},
+  {id:'streak7', icon:'⬢', label:'7 dias seguidos', check:(d)=>getStreak(d)>=7},
+  {id:'ip_mod2', icon:'▲', label:'IP: Módulo Tipografia ✓', check:(d)=>countDoneInModule(d,'ip',1)>=12},
+  {id:'ip_mod3', icon:'▲', label:'IP: Módulo Cores ✓', check:(d)=>countDoneInModule(d,'ip',2)>=11},
+  {id:'ip_mod4', icon:'▲', label:'IP: Módulo Botões ✓', check:(d)=>countDoneInModule(d,'ip',3)>=10},
+  {id:'boot_done', icon:'★', label:'Bootcampinho concluído', check:(d)=>bootDonePct(d)>=100},
+  {id:'full_week', icon:'◆', label:'Semana completa (20h+)', check:(d)=>getWeekHours(d, currentWeekKey())>=20},
+];
+
+const SCHEDULE_BLOCKS = {
+  'seg': [
+    {time:'07:30',label:'Café da manhã',detail:'Lavar a louça e tentar se arrumar',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'08:30–10:00',label:'Atividade física',detail:'Caminhada ou exercício',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'10:15–11:00',label:'Intuitive Pixel',detail:'Módulo atual + anotações',cat:'ip',color:'var(--accent-ip)'},
+    {time:'11:00–11:45',label:'Tarefas domésticas',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'11:45–13:00',label:'Almoço e cozinha',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'13:00–13:30',label:'Descanso',cat:'livre',color:'var(--accent-routine)'},
+    {time:'13:30–15:00',label:'Daily UI — desafio',detail:'Praticar o conteúdo do IP aplicado',cat:'daily',color:'var(--accent-daily)'},
+    {time:'15:00–15:30',label:'Pausa',cat:'livre',color:'var(--accent-routine)'},
+    {time:'15:30–17:15',label:'Bootcampinho',detail:'Avançar módulos e exercícios',cat:'boot',color:'var(--accent-boot)'},
+  ],
+  'ter': [
+    {time:'07:30',label:'Café da manhã',detail:'Lavar a louça e tentar se arrumar',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'08:30–10:00',label:'Atividade física',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'10:15–11:00',label:'UX Research Field Guide',detail:'1 seção + resumo escrito',cat:'boot',color:'var(--accent-boot)'},
+    {time:'11:00–11:45',label:'Tarefas domésticas',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'11:45–13:00',label:'Almoço e cozinha',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'13:00–13:30',label:'Descanso',cat:'livre',color:'var(--accent-routine)'},
+    {time:'13:30–15:00',label:'Bootcampinho — aula + desafio',detail:'Avançar módulos e exercícios',cat:'boot',color:'var(--accent-boot)'},
+    {time:'15:00–15:30',label:'Pausa',cat:'livre',color:'var(--accent-routine)'},
+    {time:'15:30–17:15',label:'Daily UI — desafio',cat:'art',color:'var(--accent-art)'},
+  ],
+  'qua': [
+    {time:'07:30',label:'Café da manhã',detail:'Lavar a louça e tentar se arrumar',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'08:30–10:00',label:'Atividade física',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'10:00–11:00',label:'Tarefas domésticas',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'11:00–15:30',label:'Agenda bloqueada',detail:'Indisponível para estudos',cat:'blocked',color:'#ddd'},
+    {time:'16:30–18:00',label:'Intuitive Pixel',detail:'Módulo atual + anotações',cat:'ip',color:'var(--accent-ip)'},
+    {time:'18:00–18:30',label:'Pausa',cat:'livre',color:'var(--accent-routine)'},
+    {time:'18:30–19:30',label:'Daily UI — desafio',cat:'art',color:'var(--accent-art)'},
+  ],
+  'qui': [
+    {time:'07:30',label:'Café da manhã',detail:'Lavar a louça e tentar se arrumar',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'08:30–10:00',label:'Atividade física',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'10:15–11:00',label:'Intuitive Pixel — novo módulo',detail:'Avançar seção + exercícios',cat:'ip',color:'var(--accent-ip)'},
+    {time:'11:00–11:45',label:'Tarefas domésticas',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'11:45–13:00',label:'Almoço e cozinha',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'13:00–13:30',label:'Descanso',cat:'livre',color:'var(--accent-routine)'},
+    {time:'13:30–15:00',label:'Daily UI — desafio',cat:'art',color:'var(--accent-art)'},
+    {time:'15:00–16:30',label:'Intuitive Pixel',detail:'Módulo atual + anotações',cat:'ip',color:'var(--accent-ip)'},
+  ],
+  'sex': [
+    {time:'07:30',label:'Café da manhã',detail:'Lavar a louça e tentar se arrumar',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'08:30–10:00',label:'Atividade física',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'10:15–11:45',label:'Tarefas domésticas',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'11:45–13:00',label:'Almoço e cozinha',cat:'rotina',color:'var(--accent-routine)'},
+    {time:'13:00–13:30',label:'Descanso',cat:'livre',color:'var(--accent-routine)'},
+    {time:'13:30–14:30',label:'Daily UI — desafio criativo',detail:'Finalizar/refinar com liberdade',cat:'daily',color:'var(--accent-daily)'},
+    {time:'14:30–16:00',label:'Bootcampinho — aula + desafio',detail:'Avançar módulos e exercícios',cat:'boot',color:'var(--accent-boot)'},
+    {time:'16:00–17:00',label:'Revisão semanal + planejamento',detail:'Consolidar aprendizados da semana',cat:'boot',color:'var(--accent-boot)'},
+  ],
+};
+
+const DAYS = ['seg','ter','qua','qui','sex'];
+const DAY_NAMES = {seg:'Segunda',ter:'Terça',qua:'Quarta',qui:'Quinta',sex:'Sexta'};
+
+const IP_MODULES = [
+  {name:'Boas-vindas', color:'var(--accent-ip)', lessons:[
+    {t:'Boas vindas, o que vamos aprender?'},
+    {t:'Quem sou eu?'},
+    {t:'(Importante) Funcionamento do curso'},
+    {t:'Comunidade e regras importantes'},
+    {t:'Guia do Designer + Biblioteca de Links UI/UX', badge:'recurso'},
+    {t:'(Opcional) Acesso ao plano Figma Edu', opt:true},
+    {t:'Criando o seu ID Card do curso', opt:true},
+    {t:'Guia de práticas para evoluir em UI & UX'},
+  ]},
+  {name:'Tipografia', color:'var(--accent-ip)', lessons:[
+    {t:'Dominando hierarquia visual com tipografia e intenção'},
+    {t:'Guia de consistência em textos com escalas tipográficas'},
+    {t:'Line height para textos legíveis e elegantes'},
+    {t:'(Pt.1) Textos facilmente escaneáveis — ritmo, comprimento e hierarquia'},
+    {t:'Cuidados com letras maiúsculas e cenários de uso'},
+    {t:'Letter-spacing: detalhes que transformam textos comuns em refinados'},
+    {t:'Como fazer combinações tipográficas (+ evitando uso excessivo)'},
+    {t:'White space: criando textos com espaço e leveza'},
+    {t:'Uso do alinhamento justificado (+ mídia controlada x dinâmica)'},
+    {t:'Decidindo fontes com contexto e intenção'},
+    {t:'Equilíbrio visual e o problema das palavras soltas'},
+    {t:'(Pt.2) Textos facilmente escaneáveis — Bullets & Feature Cards com IA'},
+  ]},
+  {name:'Cores', color:'var(--accent-ip)', lessons:[
+    {t:'(Pt.1) Variações inteligentes de tons neutros (+HSB)'},
+    {t:'(Pt.2) Combinações em backgrounds coloridos (+ mundo real)'},
+    {t:'Guia completo de contraste de cores'},
+    {t:'Contraste muito além da cor (Guia PRO)'},
+    {t:'Dominando o método 60-30-10 em Cores'},
+    {t:'Cor nos alertas: como evitar mensagens ignoradas'},
+    {t:'Realçando ações destrutivas (a cor do perigo e como usar)'},
+    {t:'Tons absolutos White & Black (uso e controvérsias)'},
+    {t:'Prevendo cores aplicadas em interfaces'},
+    {t:'Destacando itens selecionados com intencionalidade'},
+    {t:'Simulando visão daltônica nas suas interfaces'},
+  ]},
+  {name:'Botões', color:'var(--accent-ip)', lessons:[
+    {t:'Botões primários, secundários, terciários e prioridades'},
+    {t:'Estados de interações (hover, disabled, focus, pressed, loading)'},
+    {t:'Psicologia das formas dos botões (quando usar cada um)'},
+    {t:'Guia para áreas de toque acessíveis'},
+    {t:'Técnicas de Drop-Shadow e Elevações'},
+    {t:'Mantendo botões em linha única'},
+    {t:'Consistência de estilos'},
+    {t:'Botões com ícones: alinhamento e espaçamento'},
+    {t:'CTA eficaz: texto, posição e hierarquia de ação'},
+    {t:'Grupos de botões e hierarquia em formulários'},
+  ]},
+  {name:'Espaçamento e Layout', color:'var(--accent-ip)', lessons:[
+    {t:'Fundamentos de espaçamento consistente'},
+    {t:'Grid de 8 pontos na prática'},
+    {t:'Padding interno de componentes'},
+    {t:'Espaçamento entre seções e respiro visual'},
+    {t:'Auto layout avançado no Figma'},
+    {t:'Componentes responsivos com constraints'},
+    {t:'Densidade de interface: quando compactar ou respirar'},
+  ]},
+  {name:'Formulários e Inputs', color:'var(--accent-ip)', lessons:[
+    {t:'Anatomia de um bom formulário'},
+    {t:'Labels, placeholders e mensagens de erro'},
+    {t:'Estados de input: default, focus, error, disabled'},
+    {t:'Checkboxes, radios e toggles na prática'},
+    {t:'Dropdowns e selects acessíveis'},
+    {t:'Validação e feedback em tempo real'},
+  ]},
+  {name:'Ícones e Ilustrações', color:'var(--accent-ip)', lessons:[
+    {t:'Escolhendo a biblioteca de ícones certa'},
+    {t:'Tamanho, peso e consistência de ícones'},
+    {t:'Ícones com texto: alinhamento e proporção'},
+    {t:'Ilustrações como elemento de comunicação'},
+    {t:'Empty states com personalidade'},
+  ]},
+  {name:'Dark Mode e Temas', color:'var(--accent-ip)', lessons:[
+    {t:'Fundamentos do dark mode em interfaces'},
+    {t:'Cores e contrastes em modo escuro'},
+    {t:'Elevação e sombras no dark mode'},
+    {t:'Testando e validando temas'},
+  ]},
+];
+
+const BOOT_MODULES = [
+  {name:'Módulo 1 — Apresentação', color:'var(--accent-boot)', lessons:[
+    {t:'1.1 Apresentando o curso', detail:'9 min'},
+    {t:'1.2 Como acompanhar o curso', detail:'16 min'},
+  ]},
+  {name:'Módulo 2 — Começando um projeto', color:'var(--accent-boot)', lessons:[
+    {t:'2.1 O que fazer antes do Design?', detail:'15 min'},
+    {t:'2.2 O que é Design Thinking?', detail:'13 min'},
+    {t:'Extra: LIVE — Dúvidas sobre Briefing e Design Thinking', detail:'opcional', opt:true},
+  ]},
+  {name:'Módulo 3 — Descoberta (Discovery)', color:'var(--accent-boot)', lessons:[
+    {t:'3.1 Descoberta: o que é?', detail:'10 min'},
+    {t:'3.2 Descoberta: como aplicar?', detail:'10 min'},
+    {t:'Extra: LIVE — Dúvidas sobre Descoberta', opt:true},
+  ]},
+  {name:'Módulo 4 — Definição (Define)', color:'var(--accent-boot)', lessons:[
+    {t:'4.1 Definição: o que é?', detail:'14 min'},
+    {t:'4.2 Definição: como aplicar?', detail:'11 min'},
+    {t:'Extra: LIVE — Pesquisas, dicas e mais', detail:'1h15 · opcional', opt:true},
+    {t:'Extra: LIVE — Dúvidas sobre Definição', opt:true},
+  ]},
+  {name:'Módulo 5 — Ideação (Ideate)', color:'var(--accent-boot)', lessons:[
+    {t:'5.1 Ideação: o que é?', detail:'7 min'},
+    {t:'5.2 Ideação: como aplicar?', detail:'8 min'},
+    {t:'Extra: LIVE — Dúvidas sobre Ideação', opt:true},
+  ]},
+  {name:'Módulo 6 — Prototipação', color:'var(--accent-boot)', lessons:[
+    {t:'6.1 Prototipação: o que é? (Curso de Figma)', detail:'2h35 · principal'},
+    {t:'6.2 Usabilidade e composição', detail:'16 min'},
+    {t:'6.3 Tipografia, cores e mais!', detail:'18 min'},
+    {t:'6.4 Acessibilidade', detail:'13 min'},
+    {t:'6.5 Como aplicar prototipação?', detail:'10 min'},
+    {t:'Extra: LIVE — Dúvidas sobre Design de Interface', opt:true},
+    {t:'Extra: LIVE — Dúvidas sobre Figma', opt:true},
+  ]},
+  {name:'Módulo 7 — Testes', color:'var(--accent-boot)', lessons:[
+    {t:'7.1 Teste de design: o que é?', detail:'10 min'},
+    {t:'7.2 Teste de design: como aplicar?', detail:'7 min'},
+    {t:'Extra: LIVE — Dúvidas sobre Testes', opt:true},
+  ]},
+  {name:'Módulo 8 — Finalização', color:'var(--accent-boot)', lessons:[
+    {t:'8.1 Terminei o Bootcampinho. E agora?', detail:'11 min'},
+    {t:'Extra: LIVE — Dúvidas sobre Próximos Passos', opt:true},
+  ]},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+
+let currentWeek = 0; // offset from this week
+
+function getState() {
+  try {
+    const raw = localStorage.getItem('ux_journey_v2');
+    return raw ? JSON.parse(raw) : {scheduleChecks:{}, ipChecks:{}, bootChecks:{}, timeLogs:{}};
+  } catch(e) { return {scheduleChecks:{}, ipChecks:{}, bootChecks:{}, timeLogs:{}}; }
+}
+
+function setState(s) {
+  try { localStorage.setItem('ux_journey_v2', JSON.stringify(s)); } catch(e) {}
+}
+
+function saveAll() {
+  setState(getState());
+  showToast('Progresso salvo!');
+  updateSidebar();
+  updateDashboard();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============================================================
+// WEEK HELPERS
+// ============================================================
+
+function getMondayOfWeek(offset) {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + diff + offset * 7);
+  mon.setHours(0,0,0,0);
+  return mon;
+}
+
+function currentWeekKey() {
+  const mon = getMondayOfWeek(currentWeek);
+  return mon.toISOString().slice(0,10);
+}
+
+function weekLabel(offset) {
+  const mon = getMondayOfWeek(offset);
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  const fmt = (d) => d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+  return `Semana de ${fmt(mon)} – ${fmt(fri)}`;
+}
+
+function changeWeek(dir) {
+  currentWeek += dir;
+  document.getElementById('week-label').textContent = weekLabel(currentWeek);
+  renderSchedule();
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  if (id === 'schedule') renderSchedule();
+  if (id === 'ip') renderCourse('ip');
+  if (id === 'boot') renderCourse('boot');
+  if (id === 'stats') renderStats();
+  if (id === 'badges') renderBadges();
+  if (id === 'dashboard') updateDashboard();
+}
+
+// ============================================================
+// SCHEDULE
+// ============================================================
+
+function renderSchedule(activeDay = 'seg') {
+  const weekKey = currentWeekKey();
+  const state = getState();
+
+  const activeIndex = DAYS.indexOf(activeDay);
+
+  // Tabs
+  const tabsEl = document.getElementById('day-tabs');
+  tabsEl.innerHTML = DAYS.map((d,i) => {
+    const blocked = d === 'qua';
+    return `<div class="day-tab${i===activeIndex?' active':''}" onclick="switchDay('${d}')" id="dtab-${d}">${DAY_NAMES[d]}</div>`;
+  }).join('');
+
+  // Panels
+  const panelsEl = document.getElementById('day-panels');
+  panelsEl.innerHTML = DAYS.map((d,i) => {
+    const blocks = SCHEDULE_BLOCKS[d];
+    const rows = blocks.map((b, bi) => {
+      const key = `${weekKey}_${d}_${bi}`;
+      const s = state.scheduleChecks[key] || {};
+      const isDone = s.done === true;
+      const isSkip = s.done === 'skip';
+      const isBlocked = b.cat === 'blocked';
+
+      const startVal = s.start || '';
+      const endVal = s.end || '';
+
+      let dur = '';
+      if (startVal && endVal) {
+        const [sh,sm] = startVal.split(':').map(Number);
+        const [eh,em] = endVal.split(':').map(Number);
+        const mins = (eh*60+em) - (sh*60+sm);
+        if (mins > 0) dur = mins + 'min';
+      }
+
+      const rowClass = isBlocked ? 'style="opacity:0.4;pointer-events:none"' : '';
+
+      return `<tr ${rowClass}>
+        <td class="time-cell" style="padding-left:24px;">${b.time}</td>
+        <td>
+          <div class="block-cell">
+            <div class="block-color" style="background:${b.color}"></div>
+            <div class="block-info">
+              <div class="block-name">${b.label}</div>
+              ${b.detail ? `<div class="block-detail">${b.detail}</div>` : ''}
+            </div>
+          </div>
+        </td>
+        <td class="check-cell">
+          ${!isBlocked ? `<div class="check-wrap">
+            <button class="check-btn${isDone?' done':''}" onclick="toggleCheck('${key}','done')" title="Feito">✓</button>
+            <button class="check-btn${isSkip?' skip':''}" onclick="toggleCheck('${key}','skip')" title="Pulei">–</button>
+          </div>` : '<span style="font-size:11px;color:#bbb">bloqueado</span>'}
+        </td>
+        <td class="check-cell">
+          ${!isBlocked ? `<div class="time-inputs">
+            <input class="time-in" type="time" value="${startVal}" onchange="saveTime('${key}','start',this.value)" placeholder="início">
+            <span class="time-sep">→</span>
+            <input class="time-in" type="time" value="${endVal}" onchange="saveTime('${key}','end',this.value)" placeholder="fim">
+            <span class="time-dur" id="dur-${key}">${dur}</span>
+          </div>` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="day-panel${i===activeIndex?' active':''}" id="dpanel-${d}">
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="schedule-grid" style="width:100%">
+          <thead><tr>
+            <th style="width:110px">Horário</th>
+            <th>Bloco</th>
+            <th style="width:100px;text-align:center">Feito?</th>
+            <th style="min-width:220px;text-align:center">Início → Fim</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function switchDay(d) {
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('dtab-' + d).classList.add('active');
+  document.getElementById('dpanel-' + d).classList.add('active');
+}
+
+function toggleCheck(key, type) {
+  const s = getState();
+  if (!s.scheduleChecks) s.scheduleChecks = {};
+  const cur = s.scheduleChecks[key] || {};
+  if (type === 'done') {
+    cur.done = cur.done === true ? false : true;
+  } else {
+    cur.done = cur.done === 'skip' ? false : 'skip';
+  }
+  s.scheduleChecks[key] = cur;
+  setState(s);
+
+  // Remember current active day before re-rendering
+  const currentActiveTab = document.querySelector('.day-tab.active');
+  const currentDay = currentActiveTab ? currentActiveTab.id.replace('dtab-', '') : 'seg';
+
+  renderSchedule(currentDay);
+  updateSidebar();
+  updateDashboard();
+}
+
+function saveTime(key, field, val) {
+  const s = getState();
+  if (!s.scheduleChecks) s.scheduleChecks = {};
+  if (!s.scheduleChecks[key]) s.scheduleChecks[key] = {};
+  s.scheduleChecks[key][field] = val;
+  setState(s);
+
+  // compute duration live
+  const check = s.scheduleChecks[key];
+  let dur = '';
+  if (check.start && check.end) {
+    const [sh,sm] = check.start.split(':').map(Number);
+    const [eh,em] = check.end.split(':').map(Number);
+    const mins = (eh*60+em) - (sh*60+sm);
+    if (mins > 0) dur = mins + 'min';
+  }
+  const el = document.getElementById('dur-' + key);
+  if (el) el.textContent = dur;
+  updateSidebar();
+}
+
+// ============================================================
+// COURSES
+// ============================================================
+
+function renderCourse(id) {
+  const modules = id === 'ip' ? IP_MODULES : BOOT_MODULES;
+  const checksKey = id === 'ip' ? 'ipChecks' : 'bootChecks';
+  const state = getState();
+  const checks = state[checksKey] || {};
+  const color = id === 'ip' ? 'var(--accent-ip)' : 'var(--accent-boot)';
+
+  const total = modules.reduce((a,m) => a + m.lessons.length, 0);
+  const done = modules.reduce((a,m,mi) => a + m.lessons.filter((_,li) => checks[`${mi}_${li}`]).length, 0);
+  const pct = total ? Math.round((done/total)*100) : 0;
+
+  let html = `<div class="card" style="padding:0;overflow:hidden">
+    <div class="course-header">
+      <div class="course-dot" style="background:${color}"></div>
+      <div class="course-name">${id === 'ip' ? 'Intuitive Pixel' : 'Bootcampinho UI/UX'}</div>
+      <div class="course-pct">${done}/${total} aulas · ${pct}%</div>
+    </div>
+    <div class="prog-bar-bg" style="margin:0;border-radius:0">
+      <div class="prog-bar-fill" style="width:${pct}%;background:${color}"></div>
+    </div>`;
+
+  modules.forEach((mod, mi) => {
+    const modDone = mod.lessons.filter((_,li) => checks[`${mi}_${li}`]).length;
+    html += `<div class="module-header">
+      ${mod.name} <span class="module-count">${modDone}/${mod.lessons.length}</span>
+    </div>`;
+    mod.lessons.forEach((l, li) => {
+      const key = `${mi}_${li}`;
+      const isDone = !!checks[key];
+      html += `<div class="lesson-row${isDone?' done-row':''}">
+        <div class="lesson-num">${String(li+1).padStart(2,'0')}</div>
+        <div class="lesson-title${isDone?' done-text':''}">${l.t}${l.detail ? ` <span style="font-size:11px;color:var(--text3)">· ${l.detail}</span>` : ''}</div>
+        ${l.opt ? `<span class="lesson-badge badge-opt">opcional</span>` : ''}
+        <button class="lesson-check${isDone?' done':''}" onclick="toggleLesson('${id}','${key}',this)">${isDone?'✓':''}</button>
+      </div>`;
+    });
+  });
+
+  html += '</div>';
+  document.getElementById(id + '-content').innerHTML = html;
+}
+
+function toggleLesson(course, key, btn) {
+  const s = getState();
+  const checksKey = course === 'ip' ? 'ipChecks' : 'bootChecks';
+  if (!s[checksKey]) s[checksKey] = {};
+  s[checksKey][key] = !s[checksKey][key];
+  setState(s);
+  renderCourse(course);
+  updateDashboard();
+  updateSidebar();
+}
+
+// ============================================================
+// STATS HELPERS
+// ============================================================
+
+function getTotalHours(state) {
+  let h = 0;
+  const checks = state.scheduleChecks || {};
+  Object.entries(checks).forEach(([k,v]) => {
+    if (v.start && v.end) {
+      const [sh,sm] = v.start.split(':').map(Number);
+      const [eh,em] = v.end.split(':').map(Number);
+      const mins = (eh*60+em) - (sh*60+sm);
+      if (mins > 0) h += mins/60;
+    }
+  });
+  return Math.round(h * 10) / 10;
+}
+
+function getWeekHours(state, weekKey) {
+  let h = 0;
+  const checks = state.scheduleChecks || {};
+  Object.entries(checks).forEach(([k,v]) => {
+    if (k.startsWith(weekKey) && v.start && v.end) {
+      const [sh,sm] = v.start.split(':').map(Number);
+      const [eh,em] = v.end.split(':').map(Number);
+      const mins = (eh*60+em)-(sh*60+sm);
+      if (mins > 0) h += mins/60;
+    }
+  });
+  return Math.round(h * 10) / 10;
+}
+
+function getStreak(state) {
+  const checks = state.scheduleChecks || {};
+  const daysDone = new Set();
+  Object.entries(checks).forEach(([k,v]) => {
+    if (v.done === true) {
+      const parts = k.split('_');
+      if (parts.length >= 2) daysDone.add(parts[0] + '_' + parts[1]);
+    }
+  });
+  // simple: count keys with done blocks
+  return daysDone.size;
+}
+
+function countDoneInModule(state, course, modIdx) {
+  const key = course === 'ip' ? 'ipChecks' : 'bootChecks';
+  const checks = state[key] || {};
+  return Object.entries(checks).filter(([k,v]) => k.startsWith(modIdx + '_') && v).length;
+}
+
+function bootDonePct(state) {
+  const checks = state.bootChecks || {};
+  const total = BOOT_MODULES.reduce((a,m) => a + m.lessons.length, 0);
+  const done = Object.values(checks).filter(Boolean).length;
+  return total ? Math.round((done/total)*100) : 0;
+}
+
+function computeXP(state) {
+  const h = getTotalHours(state);
+  const ipDone = Object.values(state.ipChecks || {}).filter(Boolean).length;
+  const bootDone = Object.values(state.bootChecks || {}).filter(Boolean).length;
+  return Math.round(h * 10 + ipDone * 5 + bootDone * 8);
+}
+
+function getLevel(xp) {
+  let l = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (xp >= (i === 0 ? 0 : LEVELS[i-1].xp)) l = i;
+  }
+  return l;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+
+function updateDashboard() {
+  const s = getState();
+  const totalH = getTotalHours(s);
+  const weekH = getWeekHours(s, currentWeekKey());
+  const streak = getStreak(s);
+  const xp = computeXP(s);
+  const lvlIdx = getLevel(xp);
+  const lvl = LEVELS[lvlIdx];
+  const prevXP = lvlIdx === 0 ? 0 : LEVELS[lvlIdx-1].xp;
+  const nextXP = lvl.xp;
+  const pct = Math.min(100, Math.round(((xp-prevXP)/(nextXP-prevXP))*100));
+
+  document.getElementById('d-total-h').textContent = totalH + 'h';
+  document.getElementById('d-week-h').textContent = weekH + 'h';
+  document.getElementById('d-streak').textContent = streak;
+  document.getElementById('d-xp').textContent = xp;
+  document.getElementById('d-level').textContent = 'Nível ' + (lvlIdx+1);
+  document.getElementById('xp-level-name').textContent = 'Nível ' + (lvlIdx+1) + ' — ' + lvl.name;
+  document.getElementById('xp-fraction').textContent = xp + ' / ' + nextXP + ' XP';
+  document.getElementById('xp-bar').style.width = pct + '%';
+
+  // Course progress
+  const ipTotal = IP_MODULES.reduce((a,m)=>a+m.lessons.length,0);
+  const ipDone = Object.values(s.ipChecks||{}).filter(Boolean).length;
+  const bootTotal = BOOT_MODULES.reduce((a,m)=>a+m.lessons.length,0);
+  const bootDone = Object.values(s.bootChecks||{}).filter(Boolean).length;
+  const ipPct = ipTotal ? Math.round((ipDone/ipTotal)*100) : 0;
+  const bootPct = bootTotal ? Math.round((bootDone/bootTotal)*100) : 0;
+
+  document.getElementById('course-progress-list').innerHTML = `
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="font-weight:500">Intuitive Pixel</span>
+        <span style="color:var(--text3)">${ipDone}/${ipTotal} aulas · ${ipPct}%</span>
+      </div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${ipPct}%;background:var(--accent-ip)"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="font-weight:500">Bootcampinho UI/UX</span>
+        <span style="color:var(--text3)">${bootDone}/${bootTotal} aulas · ${bootPct}%</span>
+      </div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${bootPct}%;background:var(--accent-boot)"></div></div>
+    </div>`;
+
+  // Week summary
+  const wk = currentWeekKey();
+  const checks = s.scheduleChecks || {};
+  let totalDone = 0, totalBlocks = 0;
+  DAYS.forEach((d,di) => {
+    SCHEDULE_BLOCKS[d].forEach((b,bi) => {
+      if (b.cat === 'blocked' || b.cat === 'rotina' || b.cat === 'livre') return;
+      totalBlocks++;
+      const key = `${wk}_${d}_${bi}`;
+      if (checks[key] && checks[key].done === true) totalDone++;
+    });
+  });
+  const weekDonePct = totalBlocks ? Math.round((totalDone/totalBlocks)*100) : 0;
+  document.getElementById('week-summary').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:13px;font-weight:500">Blocos de estudo concluídos</span>
+      <span style="font-size:13px;color:var(--text3)">${totalDone}/${totalBlocks}</span>
+    </div>
+    <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${weekDonePct}%;background:var(--accent-art)"></div></div>
+    <div style="font-size:12px;color:var(--text3);margin-top:6px">${weekH}h registradas esta semana · meta: 20h</div>`;
+}
+
+function updateSidebar() {
+  const s = getState();
+  const h = getTotalHours(s);
+  const xp = computeXP(s);
+  const lvl = LEVELS[getLevel(xp)];
+  document.getElementById('sb-hours').textContent = h + 'h';
+  document.getElementById('sb-xp').textContent = xp + ' XP — ' + lvl.name;
+}
+
+// ============================================================
+// STATS
+// ============================================================
+
+function renderStats() {
+  const s = getState();
+  const cats = {ip:0, boot:0, daily:0, art:0};
+  const checks = s.scheduleChecks || {};
+  Object.entries(checks).forEach(([k,v]) => {
+    if (!v.start || !v.end) return;
+    const [sh,sm] = v.start.split(':').map(Number);
+    const [eh,em] = v.end.split(':').map(Number);
+    const h = ((eh*60+em)-(sh*60+sm))/60;
+    if (h <= 0) return;
+    const parts = k.split('_');
+    const day = parts[1], bi = parseInt(parts[2]);
+    if (!SCHEDULE_BLOCKS[day]) return;
+    const b = SCHEDULE_BLOCKS[day][bi];
+    if (!b) return;
+    if (cats[b.cat] !== undefined) cats[b.cat] = Math.round((cats[b.cat]+h)*10)/10;
+  });
+
+  const labels = {ip:'Intuitive Pixel', boot:'Bootcampinho/UX Research', daily:'Daily UI / Portfólio', art:'Desenho / Arte'};
+  const colors = {ip:'var(--accent-ip)', boot:'var(--accent-boot)', daily:'var(--accent-daily)', art:'var(--accent-art)'};
+  const maxH = Math.max(...Object.values(cats), 1);
+
+  let html = Object.entries(cats).map(([k,h]) => `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="font-size:13px;min-width:180px;color:var(--text2)">${labels[k]}</div>
+      <div style="flex:1;background:var(--surface2);border-radius:99px;height:8px;overflow:hidden">
+        <div style="width:${maxH>0?Math.round((h/maxH)*100):0}%;height:100%;background:${colors[k]};border-radius:99px;transition:width 0.5s"></div>
+      </div>
+      <div style="font-size:13px;font-weight:500;min-width:36px;text-align:right">${h}h</div>
+    </div>`).join('');
+
+  document.getElementById('stats-by-cat').innerHTML = html || '<div style="color:var(--text3);font-size:13px;padding:12px 0">Ainda sem dados de tempo registrado. Use os campos de horário no cronograma.</div>';
+}
+
+// ============================================================
+// BADGES
+// ============================================================
+
+function renderBadges() {
+  const s = getState();
+  const html = BADGES_DEF.map(b => {
+    const earned = b.check(s);
+    return `<div class="badge-item${earned?' earned':''}">
+      <span class="badge-icon">${b.icon}</span>
+      <span>${b.label}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('badges-list').innerHTML = html;
+}
+
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+
+function exportData() {
+  const s = getState();
+  const blob = new Blob([JSON.stringify(s, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'minha-jornada-ux-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      setState(data);
+      updateDashboard();
+      updateSidebar();
+      renderBadges();
+      showToast('Dados importados com sucesso!');
+    } catch(err) { showToast('Erro ao importar arquivo.'); }
+  };
+  r.readAsText(file);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+document.getElementById('week-label').textContent = weekLabel(0);
+updateDashboard();
+updateSidebar();
+</script>
+</body>
+</html>
